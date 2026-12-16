@@ -11,7 +11,9 @@ This is a work in progress. Today the app has:
 - **Home dashboard** (`/`): a greeting and a total-balance card with an animated counter and a doughnut chart. Balances come from mock accounts for now.
 - **Placeholder pages** for My Banks, Transaction History and Transfer Funds.
 
-Not built yet: protecting the signed-in pages from signed-out visitors, real bank data (Plaid sandbox), transaction history and transfers.
+Signed-out visitors are sent to `/sign-in`, and signed-in users are sent from the sign-in and sign-up pages to the dashboard.
+
+Not built yet: real bank data (Plaid sandbox), transaction history and transfers.
 
 ## Tech stack
 
