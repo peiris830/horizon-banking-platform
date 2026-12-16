@@ -1,13 +1,9 @@
-import React, {Component} from 'react';
+const Sidebar = () => {
+    return (
+        <div>
 
-class Sidebar extends Component {
-    render() {
-        return (
-            <div>
-
-            </div>
-        );
-    }
-}
+        </div>
+    );
+};
 
 export default Sidebar;
