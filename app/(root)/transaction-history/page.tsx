@@ -46,7 +46,7 @@ const TransactionHistory = async ({ searchParams }: TransactionHistoryProps) => 
         );
     }
 
-    const transactions = await getTransactions(user.id, account.id);
+    const { transactions, status } = await getTransactions(user.id, account);
     const totalPages = Math.max(1, Math.ceil(transactions.length / PAGE_SIZE));
     const requestedPage = Number.parseInt(firstValue(params.page) ?? "1", 10);
     const page = Number.isFinite(requestedPage) ? Math.min(Math.max(requestedPage, 1), totalPages) : 1;
@@ -97,7 +97,15 @@ const TransactionHistory = async ({ searchParams }: TransactionHistoryProps) => 
                 </div>
             </div>
 
-            {transactions.length === 0 ? (
+            {status === "preparing" ? (
+                <p role="status" className="text-14 text-gray-600">
+                    Your bank is still sending its transaction history. This usually takes a few seconds; refresh the page to check again.
+                </p>
+            ) : status === "unavailable" ? (
+                <p role="status" className="text-14 w-fit rounded-lg bg-[#FEF3F2] px-3 py-2 text-[#B42318]">
+                    Couldn&apos;t load transactions from {account.institutionName} right now. Please try again later.
+                </p>
+            ) : transactions.length === 0 ? (
                 <p className="text-14 text-gray-600">No transactions for this account yet.</p>
             ) : (
                 <div className="flex flex-col gap-4">
