@@ -6,8 +6,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { sidebarLinks } from "@/constants";
 import { cn } from "@/lib/utils";
+import Footer from "@/components/Footer";
+import type { CurrentUser } from "@/lib/session";
 
-const MobileNav = () => {
+const MobileNav = ({ user }: { user: CurrentUser | null }) => {
     const pathname = usePathname();
     const [open, setOpen] = useState(false);
 
@@ -85,6 +87,7 @@ const MobileNav = () => {
                                     );
                                 })}
                             </nav>
+                            <Footer user={user} type="mobile" />
                         </div>
                     </div>
                 </>

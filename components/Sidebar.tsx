@@ -5,8 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { sidebarLinks } from "@/constants";
 import { cn } from "@/lib/utils";
+import Footer from "@/components/Footer";
+import type { CurrentUser } from "@/lib/session";
 
-const Sidebar = () => {
+const Sidebar = ({ user }: { user: CurrentUser | null }) => {
     const pathname = usePathname();
 
     return (
@@ -49,6 +51,8 @@ const Sidebar = () => {
                     );
                 })}
             </nav>
+
+            <Footer user={user} />
         </section>
     );
 };
