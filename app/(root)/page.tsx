@@ -1,7 +1,7 @@
 import React from 'react';
 import HeaderBox from "@/components/HeaderBox";
 import TotalBalanceBox from "@/components/TotalBalanceBox";
-import { getAccounts, getTotalBalance } from "@/lib/data/accounts";
+import { getAccounts, getTotalBalance, isCashAccount } from "@/lib/data/accounts";
 import { requireUser } from "@/lib/session";
 
 const Home = async () => {
@@ -20,7 +20,7 @@ const Home = async () => {
                         subtext="Access and manage your account and transactions"
                     />
                     <TotalBalanceBox
-                        accounts={accounts}
+                        accounts={accounts.filter(isCashAccount)}
                         totalBanks={accounts.length}
                         totalCurrentBalance={totalCurrentBalance}
                     />

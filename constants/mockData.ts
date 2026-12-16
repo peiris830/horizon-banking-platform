@@ -28,7 +28,7 @@ export const mockAccounts: Account[] = [
   },
   {
     id: "mock-3",
-    availableBalance: 3750,
+    availableBalance: 6250, // $10,000 limit minus $3,750 owed
     currentBalance: 3750,
     officialName: "Horizon Platinum Credit",
     mask: "9012",
