@@ -7,7 +7,14 @@ import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { signUpServerSchema } from "@/lib/validation/auth";
 
+// Production uses BETTER_AUTH_URL. Vercel preview deployments each get their own
+// address, which Vercel provides in VERCEL_URL (without the https:// prefix).
+const baseURL =
+    process.env.BETTER_AUTH_URL ??
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined);
+
 export const auth = betterAuth({
+    baseURL,
     database: drizzleAdapter(db, { provider: "pg", schema }),
 
     emailAndPassword: {
