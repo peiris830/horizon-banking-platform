@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormInput from "@/components/FormInput";
+import { authClient } from "@/lib/auth-client";
 import {
     signInSchema,
     signUpSchema,
@@ -13,8 +15,12 @@ import {
     type SignUpValues,
 } from "@/lib/validation/auth";
 
-// Until the auth backend is wired up (step 12), a valid submit only shows a notice.
-const NOT_CONNECTED_MESSAGE = "Sign-in isn't connected yet. Your details were not sent anywhere.";
+type AuthError = { status?: number; message?: string } | null;
+
+const describeError = (error: AuthError, fallback: string) => {
+    if (error?.status === 429) return "Too many attempts. Please wait a minute and try again.";
+    return error?.message || fallback;
+};
 
 const SubmitButton = ({ label, isSubmitting }: { label: string; isSubmitting: boolean }) => (
     <button
@@ -29,15 +35,23 @@ const SubmitButton = ({ label, isSubmitting }: { label: string; isSubmitting: bo
     </button>
 );
 
-const SignInForm = ({ onDone }: { onDone: (message: string) => void }) => {
+const SignInForm = ({ onError }: { onError: (message: string | null) => void }) => {
+    const router = useRouter();
     const {
         register,
         handleSubmit,
         formState: { errors, isSubmitting },
     } = useForm<SignInValues>({ resolver: zodResolver(signInSchema) });
 
-    const onSubmit = async () => {
-        onDone(NOT_CONNECTED_MESSAGE);
+    const onSubmit = async (values: SignInValues) => {
+        onError(null);
+        const { error } = await authClient.signIn.email(values);
+        if (error) {
+            onError(describeError(error, "Invalid email or password."));
+            return;
+        }
+        router.push("/");
+        router.refresh();
     };
 
     return (
@@ -63,15 +77,29 @@ const SignInForm = ({ onDone }: { onDone: (message: string) => void }) => {
     );
 };
 
-const SignUpForm = ({ onDone }: { onDone: (message: string) => void }) => {
+const SignUpForm = ({ onError }: { onError: (message: string | null) => void }) => {
+    const router = useRouter();
     const {
         register,
         handleSubmit,
         formState: { errors, isSubmitting },
     } = useForm<SignUpValues>({ resolver: zodResolver(signUpSchema) });
 
-    const onSubmit = async () => {
-        onDone(NOT_CONNECTED_MESSAGE);
+    const onSubmit = async ({ firstName, lastName, email, password }: SignUpValues) => {
+        onError(null);
+        const { error } = await authClient.signUp.email({
+            name: `${firstName} ${lastName}`,
+            firstName,
+            lastName,
+            email,
+            password,
+        });
+        if (error) {
+            onError(describeError(error, "We couldn't create your account. Please try again."));
+            return;
+        }
+        router.push("/");
+        router.refresh();
     };
 
     return (
@@ -122,7 +150,7 @@ const SignUpForm = ({ onDone }: { onDone: (message: string) => void }) => {
 };
 
 const AuthForm = ({ type }: AuthFormProps) => {
-    const [notice, setNotice] = useState<string | null>(null);
+    const [formError, setFormError] = useState<string | null>(null);
     const isSignIn = type === "sign-in";
 
     return (
@@ -141,11 +169,11 @@ const AuthForm = ({ type }: AuthFormProps) => {
                 </div>
             </header>
 
-            {isSignIn ? <SignInForm onDone={setNotice} /> : <SignUpForm onDone={setNotice} />}
+            {isSignIn ? <SignInForm onError={setFormError} /> : <SignUpForm onError={setFormError} />}
 
-            {notice && (
-                <p role="status" className="text-14 rounded-lg bg-blue-25 px-4 py-3 text-blue-700">
-                    {notice}
+            {formError && (
+                <p role="alert" className="text-14 rounded-lg bg-pink-25 px-4 py-3 text-pink-700">
+                    {formError}
                 </p>
             )}
 
