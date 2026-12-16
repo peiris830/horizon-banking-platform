@@ -6,6 +6,12 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # Placeholders so `next build` can load the auth config. The build never connects
+    # to the database; real values live in .env.local and the host's settings.
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      BETTER_AUTH_SECRET: ci-placeholder-secret-not-used-at-runtime-000
+      BETTER_AUTH_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
