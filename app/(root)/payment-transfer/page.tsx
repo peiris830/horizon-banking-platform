@@ -1,6 +1,9 @@
 import HeaderBox from "@/components/HeaderBox";
+import { requireUser } from "@/lib/session";
 
-const Transfer = () => {
+const Transfer = async () => {
+    await requireUser();
+
     return (
         <section className="flex w-full flex-col gap-8 px-5 py-7 sm:px-8 lg:py-12">
             <HeaderBox

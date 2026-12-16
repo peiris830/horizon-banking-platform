@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import Footer from "@/components/Footer";
 import type { CurrentUser } from "@/lib/session";
 
-const MobileNav = ({ user }: { user: CurrentUser | null }) => {
+const MobileNav = ({ user }: { user: CurrentUser }) => {
     const pathname = usePathname();
     const [open, setOpen] = useState(false);
 

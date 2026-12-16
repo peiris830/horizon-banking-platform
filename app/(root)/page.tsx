@@ -2,10 +2,10 @@ import React from 'react';
 import HeaderBox from "@/components/HeaderBox";
 import TotalBalanceBox from "@/components/TotalBalanceBox";
 import { mockAccounts } from "@/constants/mockData";
-import { getCurrentUser } from "@/lib/session";
+import { requireUser } from "@/lib/session";
 
 const Home = async () => {
-    const user = await getCurrentUser();
+    const user = await requireUser();
     const accounts = mockAccounts;
     const totalCurrentBalance = accounts.reduce(
         (total, account) => total + account.currentBalance,
@@ -19,7 +19,7 @@ const Home = async () => {
                     <HeaderBox
                         type="greeting"
                         title="Welcome"
-                        user={user?.firstName ?? 'Guest'}
+                        user={user.firstName}
                         subtext="Access and manage your account and transactions"
                     />
                     <TotalBalanceBox

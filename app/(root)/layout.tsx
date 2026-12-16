@@ -1,14 +1,14 @@
 import Image from "next/image";
 import Sidebar from "@/components/Sidebar";
 import MobileNav from "@/components/MobileNav";
-import { getCurrentUser } from "@/lib/session";
+import { requireUser } from "@/lib/session";
 
 export default async function RootLayout({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    const user = await getCurrentUser();
+    const user = await requireUser();
 
     return (
         <main className="flex h-screen w-full font-inter">

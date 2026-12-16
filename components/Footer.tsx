@@ -2,23 +2,14 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import type { CurrentUser } from "@/lib/session";
 
-const Footer = ({ user, type = "desktop" }: { user: CurrentUser | null; type?: "desktop" | "mobile" }) => {
+const Footer = ({ user, type = "desktop" }: { user: CurrentUser; type?: "desktop" | "mobile" }) => {
     const router = useRouter();
     const [signingOut, setSigningOut] = useState(false);
     const isDesktop = type === "desktop";
-
-    if (!user) {
-        return (
-            <footer className="footer">
-                <Link href="/sign-in" className="form-link">Sign in</Link>
-            </footer>
-        );
-    }
 
     const handleSignOut = async () => {
         setSigningOut(true);
