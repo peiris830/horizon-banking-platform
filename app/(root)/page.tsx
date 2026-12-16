@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/session";
 
 const Home = async () => {
     const user = await requireUser();
-    const accounts = await getAccounts(user.id);
+    const { accounts } = await getAccounts(user.id);
     const totalCurrentBalance = getTotalBalance(accounts);
 
     return (

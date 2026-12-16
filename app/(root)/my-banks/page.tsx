@@ -4,11 +4,11 @@ import BankCard from "@/components/BankCard";
 import PlaidLink from "@/components/PlaidLink";
 import { requireUser } from "@/lib/session";
 import { getAccounts, getTotalBalance } from "@/lib/data/accounts";
-import { formatAmount } from "@/lib/utils";
+import { formatAccountSubtype, formatAmount, isDebtAccount } from "@/lib/utils";
 
 const MyBanks = async () => {
     const user = await requireUser();
-    const accounts = await getAccounts(user.id);
+    const { accounts, isDemo, unavailableBanks } = await getAccounts(user.id);
     const totalBalance = getTotalBalance(accounts);
 
     return (
@@ -19,11 +19,21 @@ const MyBanks = async () => {
             />
 
             <div className="flex flex-wrap items-center justify-between gap-4">
-                <p className="text-14 w-fit rounded-lg bg-blue-25 px-3 py-2 text-blue-700">
-                    Demo data: these accounts are examples until you connect a bank.
-                </p>
-                <PlaidLink />
+                {isDemo ? (
+                    <p className="text-14 w-fit rounded-lg bg-blue-25 px-3 py-2 text-blue-700">
+                        Demo data: these accounts are examples until you connect a bank.
+                    </p>
+                ) : (
+                    <p className="text-14 text-gray-600">Sandbox data from Plaid. No real money is involved.</p>
+                )}
+                <PlaidLink label={isDemo ? "Connect a bank" : "Connect another bank"} />
             </div>
+
+            {unavailableBanks.length > 0 && (
+                <p role="status" className="text-14 w-fit rounded-lg bg-[#FEF3F2] px-3 py-2 text-[#B42318]">
+                    Couldn&apos;t load accounts from {unavailableBanks.join(", ")} right now. Please try again later.
+                </p>
+            )}
 
             {accounts.length === 0 ? (
                 <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-gray-300 px-6 py-12 text-center">
@@ -39,7 +49,7 @@ const MyBanks = async () => {
                         <h2 className="header-2">Your accounts</h2>
                         <p className="text-14 text-gray-600">
                             {accounts.length} {accounts.length === 1 ? "account" : "accounts"} ·{" "}
-                            <span className="font-semibold text-gray-900">{formatAmount(totalBalance)}</span> in checking and savings
+                            <span className="font-semibold text-gray-900">{formatAmount(totalBalance)}</span> in cash accounts
                         </p>
                     </div>
 
@@ -48,12 +58,18 @@ const MyBanks = async () => {
                             <li key={account.id} className="w-full max-w-[320px]">
                                 <BankCard account={account} userName={user.name} />
                                 <dl className="text-14 mt-3 grid grid-cols-2 gap-x-4 gap-y-1 px-1">
-                                    <dt className="text-gray-600">{account.type === "credit" ? "Amount owed" : "Current balance"}</dt>
+                                    <dt className="text-gray-600">{isDebtAccount(account) ? "Amount owed" : "Current balance"}</dt>
                                     <dd className="text-right font-semibold text-gray-900">{formatAmount(account.currentBalance)}</dd>
-                                    <dt className="text-gray-600">{account.type === "credit" ? "Available credit" : "Available"}</dt>
-                                    <dd className="text-right font-semibold text-gray-900">{formatAmount(account.availableBalance)}</dd>
+                                    {(account.type === "depository" || account.type === "credit") && (
+                                        <>
+                                            <dt className="text-gray-600">{account.type === "credit" ? "Available credit" : "Available"}</dt>
+                                            <dd className="text-right font-semibold text-gray-900">{formatAmount(account.availableBalance)}</dd>
+                                        </>
+                                    )}
+                                    <dt className="text-gray-600">Bank</dt>
+                                    <dd className="truncate text-right text-gray-900">{account.institutionName}</dd>
                                     <dt className="text-gray-600">Type</dt>
-                                    <dd className="text-right capitalize text-gray-900">{account.type}</dd>
+                                    <dd className="text-right text-gray-900">{formatAccountSubtype(account.subtype)}</dd>
                                 </dl>
                             </li>
                         ))}

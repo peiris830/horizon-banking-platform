@@ -10,8 +10,8 @@ export const mockAccounts: Account[] = [
     name: "Everyday Checking",
     type: "depository",
     subtype: "checking",
-    appwriteItemId: "mock-item-1",
-    sharableId: "mock-share-1",
+    bankItemId: "demo",
+    institutionName: "Horizon Demo Bank",
   },
   {
     id: "mock-2",
@@ -23,8 +23,8 @@ export const mockAccounts: Account[] = [
     name: "Savings",
     type: "depository",
     subtype: "savings",
-    appwriteItemId: "mock-item-2",
-    sharableId: "mock-share-2",
+    bankItemId: "demo",
+    institutionName: "Horizon Demo Bank",
   },
   {
     id: "mock-3",
@@ -36,8 +36,8 @@ export const mockAccounts: Account[] = [
     name: "Credit Card",
     type: "credit",
     subtype: "credit card",
-    appwriteItemId: "mock-item-3",
-    sharableId: "mock-share-3",
+    bankItemId: "demo",
+    institutionName: "Horizon Demo Bank",
   },
 ];
 

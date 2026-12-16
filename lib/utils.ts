@@ -192,3 +192,14 @@ export const getTransactionStatus = (date: Date) => {
 
   return date > twoDaysAgo ? "Processing" : "Success";
 };
+
+/** Credit cards and loans: the current balance is money owed, not money held. */
+export const isDebtAccount = (account: Pick<Account, "type">) =>
+  account.type === "credit" || account.type === "loan";
+
+/** "checking" -> "Checking", "cd" -> "CD", "credit card" -> "Credit Card". */
+export const formatAccountSubtype = (subtype: string) =>
+  subtype
+    .split(" ")
+    .map((word) => (word.length <= 3 ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1)))
+    .join(" ");

@@ -5,7 +5,7 @@ import TransactionsTable from "@/components/TransactionsTable";
 import { requireUser } from "@/lib/session";
 import { getAccounts } from "@/lib/data/accounts";
 import { getTransactions } from "@/lib/data/transactions";
-import { cn, formatAmount } from "@/lib/utils";
+import { cn, formatAmount, isDebtAccount } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
 
@@ -18,7 +18,7 @@ const firstValue = (value?: string | string[]) => (Array.isArray(value) ? value[
 const TransactionHistory = async ({ searchParams }: TransactionHistoryProps) => {
     const user = await requireUser();
     const params = await searchParams;
-    const accounts = await getAccounts(user.id);
+    const { accounts, isDemo } = await getAccounts(user.id);
 
     // Unknown or missing account IDs fall back to the first account.
     const requestedAccountId = firstValue(params.account);
@@ -51,15 +51,17 @@ const TransactionHistory = async ({ searchParams }: TransactionHistoryProps) => 
     const requestedPage = Number.parseInt(firstValue(params.page) ?? "1", 10);
     const page = Number.isFinite(requestedPage) ? Math.min(Math.max(requestedPage, 1), totalPages) : 1;
     const pageTransactions = transactions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-    const isCredit = account.type === "credit";
+    const isDebt = isDebtAccount(account);
 
     return (
         <section className="flex w-full flex-col gap-8 overflow-y-auto px-5 py-7 sm:px-8 lg:py-12">
             {header}
 
-            <p className="text-14 w-fit rounded-lg bg-blue-25 px-3 py-2 text-blue-700">
-                Demo data: these transactions are examples until you connect a bank.
-            </p>
+            {isDemo && (
+                <p className="text-14 w-fit rounded-lg bg-blue-25 px-3 py-2 text-blue-700">
+                    Demo data: these transactions are examples until you connect a bank.
+                </p>
+            )}
 
             <nav aria-label="Accounts" className="flex shrink-0 gap-2 overflow-x-auto border-b border-gray-200">
                 {accounts.map((item) => {
@@ -90,7 +92,7 @@ const TransactionHistory = async ({ searchParams }: TransactionHistoryProps) => 
                     </p>
                 </div>
                 <div className="transactions-account-balance">
-                    <p className="text-14">{isCredit ? "Amount owed" : "Current balance"}</p>
+                    <p className="text-14">{isDebt ? "Amount owed" : "Current balance"}</p>
                     <p className="text-24 text-center font-bold">{formatAmount(account.currentBalance)}</p>
                 </div>
             </div>

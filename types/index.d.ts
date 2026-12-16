@@ -57,8 +57,9 @@ declare type Account = {
   name: string;
   type: string;
   subtype: string;
-  appwriteItemId: string;
-  sharableId: string;
+  /** The bank_item row this account came from, or "demo" for example data. */
+  bankItemId: string;
+  institutionName: string;
 };
 
 declare type Transaction = {
