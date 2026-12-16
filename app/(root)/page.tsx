@@ -1,16 +1,13 @@
 import React from 'react';
 import HeaderBox from "@/components/HeaderBox";
 import TotalBalanceBox from "@/components/TotalBalanceBox";
-import { mockAccounts } from "@/constants/mockData";
+import { getAccounts, getTotalBalance } from "@/lib/data/accounts";
 import { requireUser } from "@/lib/session";
 
 const Home = async () => {
     const user = await requireUser();
-    const accounts = mockAccounts;
-    const totalCurrentBalance = accounts.reduce(
-        (total, account) => total + account.currentBalance,
-        0
-    );
+    const accounts = await getAccounts(user.id);
+    const totalCurrentBalance = getTotalBalance(accounts);
 
     return (
         <section className="home">
