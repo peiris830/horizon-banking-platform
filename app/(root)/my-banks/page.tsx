@@ -1,6 +1,7 @@
 import Image from "next/image";
 import HeaderBox from "@/components/HeaderBox";
 import BankCard from "@/components/BankCard";
+import PlaidLink from "@/components/PlaidLink";
 import { requireUser } from "@/lib/session";
 import { getAccounts, getTotalBalance } from "@/lib/data/accounts";
 import { formatAmount } from "@/lib/utils";
@@ -17,9 +18,12 @@ const MyBanks = async () => {
                 subtext="Effortlessly manage your banking activities."
             />
 
-            <p className="text-14 w-fit rounded-lg bg-blue-25 px-3 py-2 text-blue-700">
-                Demo data: these accounts are examples until you connect a bank.
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <p className="text-14 w-fit rounded-lg bg-blue-25 px-3 py-2 text-blue-700">
+                    Demo data: these accounts are examples until you connect a bank.
+                </p>
+                <PlaidLink />
+            </div>
 
             {accounts.length === 0 ? (
                 <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-gray-300 px-6 py-12 text-center">
