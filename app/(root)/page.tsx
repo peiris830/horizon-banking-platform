@@ -1,9 +1,15 @@
 import React from 'react';
 import HeaderBox from "@/components/HeaderBox";
 import TotalBalanceBox from "@/components/TotalBalanceBox";
+import { mockAccounts } from "@/constants/mockData";
 
 const Home = () => {
     const loggedIn = { firstName: 'Tharusha' };
+    const accounts = mockAccounts;
+    const totalCurrentBalance = accounts.reduce(
+        (total, account) => total + account.currentBalance,
+        0
+    );
 
     return (
         <section className="home">
@@ -16,9 +22,9 @@ const Home = () => {
                         subtext="Access and manage your account and transactions"
                     />
                     <TotalBalanceBox
-                        accounts={[]}
-                        totalBanks={1}
-                        totalCurrentBalance={1250.00}
+                        accounts={accounts}
+                        totalBanks={accounts.length}
+                        totalCurrentBalance={totalCurrentBalance}
                     />
                 </header>
             </div>
