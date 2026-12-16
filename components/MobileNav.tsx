@@ -22,7 +22,7 @@ const MobileNav = () => {
     }, [open]);
 
     return (
-        <section className="w-full max-w-[264px]">
+        <section>
             <button
                 type="button"
                 aria-label={open ? "Close menu" : "Open menu"}
@@ -37,7 +37,7 @@ const MobileNav = () => {
             {open && (
                 <>
                     <div
-                        className="fixed inset-0 z-40 bg-black/40"
+                        className="fixed inset-0 z-40 bg-[rgba(0,0,0,0.4)]"
                         aria-hidden="true"
                         onClick={() => setOpen(false)}
                     />
