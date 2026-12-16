@@ -73,3 +73,22 @@ export const rateLimit = pgTable("rate_limit", {
     count: integer("count").notNull(),
     lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
+
+// A bank connection made through Plaid Link (Plaid calls it an "Item").
+// access_token is encrypted with lib/crypto.ts and must never be sent to the browser.
+export const bankItem = pgTable(
+    "bank_item",
+    {
+        id: text("id").primaryKey(),
+        userId: text("user_id")
+            .notNull()
+            .references(() => user.id, { onDelete: "cascade" }),
+        plaidItemId: text("plaid_item_id").notNull().unique(),
+        accessToken: text("access_token").notNull(),
+        institutionId: text("institution_id"),
+        institutionName: text("institution_name"),
+        createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+        updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    },
+    (table) => [index("bank_item_user_id_idx").on(table.userId)]
+);
