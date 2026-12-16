@@ -2,13 +2,16 @@ import Image from "next/image";
 import HeaderBox from "@/components/HeaderBox";
 import BankCard from "@/components/BankCard";
 import PlaidLink from "@/components/PlaidLink";
+import DisconnectBankButton from "@/components/DisconnectBankButton";
 import { requireUser } from "@/lib/session";
-import { getAccounts, getTotalBalance } from "@/lib/data/accounts";
+import { getAccounts, getBankConnections, getTotalBalance } from "@/lib/data/accounts";
 import { formatAccountSubtype, formatAmount, isDebtAccount } from "@/lib/utils";
 
 const MyBanks = async () => {
     const user = await requireUser();
     const { accounts, isDemo, unavailableBanks } = await getAccounts(user.id);
+    // Only the id and name go to the page: access tokens stay on the server.
+    const banks = (await getBankConnections(user.id)).map(({ id, institutionName }) => ({ id, institutionName }));
     const totalBalance = getTotalBalance(accounts);
 
     return (
@@ -33,6 +36,28 @@ const MyBanks = async () => {
                 <p role="status" className="text-14 w-fit rounded-lg bg-[#FEF3F2] px-3 py-2 text-[#B42318]">
                     Couldn&apos;t load accounts from {unavailableBanks.join(", ")} right now. Please try again later.
                 </p>
+            )}
+
+            {banks.length > 0 && (
+                <section aria-labelledby="connected-banks" className="flex flex-col gap-3">
+                    <h2 id="connected-banks" className="header-2">Connected banks</h2>
+                    <ul className="flex flex-col divide-y divide-gray-200 rounded-xl border border-gray-200">
+                        {banks.map((bank) => {
+                            const count = accounts.filter((account) => account.bankItemId === bank.id).length;
+                            return (
+                                <li key={bank.id} className="flex items-center justify-between gap-4 px-4 py-3">
+                                    <div>
+                                        <p className="text-16 font-semibold text-gray-900">{bank.institutionName}</p>
+                                        <p className="text-14 text-gray-600">
+                                            {count} {count === 1 ? "account" : "accounts"}
+                                        </p>
+                                    </div>
+                                    <DisconnectBankButton bankItemId={bank.id} institutionName={bank.institutionName} />
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
             )}
 
             {accounts.length === 0 ? (

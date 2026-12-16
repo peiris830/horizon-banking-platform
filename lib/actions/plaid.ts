@@ -2,10 +2,11 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { bankItem } from "@/lib/db/schema";
-import { encrypt } from "@/lib/crypto";
+import { decrypt, encrypt } from "@/lib/crypto";
 import { getPlaidClient, getPlaidErrorCode, PLAID_COUNTRY_CODES, PLAID_PRODUCTS } from "@/lib/plaid";
 import { requireUser } from "@/lib/session";
 
@@ -69,6 +70,35 @@ export const exchangePublicToken = async (publicToken: unknown): Promise<ActionR
         return { ok: false, error: "Couldn't save your bank connection. Please try again." };
     }
 
+    revalidatePath("/", "layout");
+    return { ok: true };
+};
+
+/**
+ * Disconnects a linked bank: revokes the access token at Plaid, then deletes our copy.
+ * Only the bank's owner can do this.
+ */
+export const disconnectBank = async (bankItemId: unknown): Promise<ActionResult> => {
+    const user = await requireUser();
+    const parsed = z.uuid().safeParse(bankItemId);
+    if (!parsed.success) return { ok: false, error: "Bank not found." };
+
+    const ownedByUser = and(eq(bankItem.id, parsed.data), eq(bankItem.userId, user.id));
+    const [row] = await db.select({ accessToken: bankItem.accessToken }).from(bankItem).where(ownedByUser);
+    if (!row) return { ok: false, error: "Bank not found." };
+
+    try {
+        await getPlaidClient().item.remove({ access_token: decrypt(row.accessToken) });
+    } catch (error) {
+        const code = getPlaidErrorCode(error);
+        // Already gone at Plaid (e.g. removed earlier): still delete our record.
+        if (code !== "ITEM_NOT_FOUND" && code !== "INVALID_ACCESS_TOKEN") {
+            console.error("Plaid item remove failed", code ?? error);
+            return { ok: false, error: "Couldn't disconnect the bank. Please try again." };
+        }
+    }
+
+    await db.delete(bankItem).where(ownedByUser);
     revalidatePath("/", "layout");
     return { ok: true };
 };
