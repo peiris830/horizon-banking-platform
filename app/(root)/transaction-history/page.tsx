@@ -5,6 +5,7 @@ import TransactionsTable from "@/components/TransactionsTable";
 import { requireUser } from "@/lib/session";
 import { getAccounts } from "@/lib/data/accounts";
 import { getTransactions } from "@/lib/data/transactions";
+import { getTransfers, transferToTransaction } from "@/lib/data/transfers";
 import { cn, formatAmount, isDebtAccount } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
@@ -46,7 +47,13 @@ const TransactionHistory = async ({ searchParams }: TransactionHistoryProps) => 
         );
     }
 
-    const { transactions, status } = await getTransactions(user.id, account);
+    const [bankResult, transfers] = await Promise.all([getTransactions(user.id, account), getTransfers(user.id)]);
+    const { status } = bankResult;
+    // Simulated transfers sit alongside the bank's own transactions, newest first.
+    const transactions = [
+        ...transfers.filter((item) => item.accountId === account.id).map(transferToTransaction),
+        ...bankResult.transactions,
+    ].sort((a, b) => b.date.localeCompare(a.date));
     const totalPages = Math.max(1, Math.ceil(transactions.length / PAGE_SIZE));
     const requestedPage = Number.parseInt(firstValue(params.page) ?? "1", 10);
     const page = Number.isFinite(requestedPage) ? Math.min(Math.max(requestedPage, 1), totalPages) : 1;

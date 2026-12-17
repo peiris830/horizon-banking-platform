@@ -4,6 +4,7 @@ import { and, desc, eq, or, sum } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import { transfer, user } from "@/lib/db/schema";
+import type { BankTransaction } from "@/lib/data/transactions";
 
 export type TransferRecord = {
     id: string;
@@ -70,3 +71,15 @@ export const getSentFromAccountCents = async (userId: string, accountId: string)
         .where(and(eq(transfer.senderId, userId), eq(transfer.sourceAccountId, accountId)));
     return Number(row?.total ?? 0);
 };
+
+/** A transfer as a row in Transaction History (Plaid's sign: positive = money out). */
+export const transferToTransaction = (item: TransferRecord): BankTransaction => ({
+    id: `transfer-${item.id}`,
+    accountId: item.accountId,
+    name: `${item.direction === "sent" ? "Transfer to" : "Transfer from"} ${item.counterpartyName} (simulated)`,
+    amount: item.direction === "sent" ? item.amount : -item.amount,
+    category: "Transfer",
+    date: item.createdAt.toISOString().slice(0, 10),
+    pending: false,
+    paymentChannel: "other",
+});
