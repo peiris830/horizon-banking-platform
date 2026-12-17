@@ -1,4 +1,5 @@
-import { boolean, integer, bigint, pgTable, text, timestamp, index } from "drizzle-orm/pg-core";
+import { boolean, integer, bigint, pgTable, text, timestamp, index, uniqueIndex, check } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 // Tables required by Better Auth (user, session, account, verification, rateLimit).
 // The object keys below must match Better Auth's model and field names.
@@ -91,4 +92,39 @@ export const bankItem = pgTable(
         updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     },
     (table) => [index("bank_item_user_id_idx").on(table.userId)]
+);
+
+// A simulated money transfer between two Horizon users. No real money moves, and
+// Plaid's balances are unchanged: this table is the only record of it.
+export const transfer = pgTable(
+    "transfer",
+    {
+        id: text("id").primaryKey(),
+        senderId: text("sender_id")
+            .notNull()
+            .references(() => user.id, { onDelete: "cascade" }),
+        recipientId: text("recipient_id")
+            .notNull()
+            .references(() => user.id, { onDelete: "cascade" }),
+        // Account ids are only unique per user (demo accounts share ids), so each side
+        // keeps its own account id plus a name snapshot for display.
+        sourceAccountId: text("source_account_id").notNull(),
+        sourceAccountName: text("source_account_name").notNull(),
+        recipientAccountId: text("recipient_account_id").notNull(),
+        recipientAccountName: text("recipient_account_name").notNull(),
+        // Whole cents, so amounts never pick up floating-point rounding errors.
+        amountCents: integer("amount_cents").notNull(),
+        note: text("note"),
+        status: text("status").notNull().default("completed"),
+        // Sent by the form with each submission, so a double-click can't send twice.
+        idempotencyKey: text("idempotency_key").notNull(),
+        createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    },
+    (table) => [
+        index("transfer_sender_id_idx").on(table.senderId, table.createdAt),
+        index("transfer_recipient_id_idx").on(table.recipientId, table.createdAt),
+        uniqueIndex("transfer_sender_idempotency_key_idx").on(table.senderId, table.idempotencyKey),
+        check("transfer_amount_positive", sql`${table.amountCents} > 0`),
+        check("transfer_not_to_self", sql`${table.senderId} <> ${table.recipientId}`),
+    ]
 );
