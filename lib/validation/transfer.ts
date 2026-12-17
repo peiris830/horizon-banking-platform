@@ -12,7 +12,8 @@ export const dollarsToCents = (value: string): number | null => {
 // Used by the form in the browser and again by the server action.
 export const transferSchema = z.object({
     sourceAccountId: z.string().trim().min(1, "Choose the account to send from"),
-    recipientEmail: z.email("Enter the recipient's email address").trim().toLowerCase(),
+    // Trim first: a pasted or autofilled email often ends with a space.
+    recipientEmail: z.string().trim().toLowerCase().pipe(z.email("Enter the recipient's email address")),
     amount: z
         .string()
         .trim()
