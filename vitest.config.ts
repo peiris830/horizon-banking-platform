@@ -1,0 +1,19 @@
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+    resolve: {
+        alias: {
+            "@": fileURLToPath(new URL(".", import.meta.url)),
+            // The real package throws outside React Server Components.
+            "server-only": fileURLToPath(new URL("./test/server-only.ts", import.meta.url)),
+        },
+    },
+    test: {
+        environment: "node",
+        include: ["**/*.test.ts"],
+        exclude: ["node_modules/**", ".next/**"],
+        // Lets modules that create the database client load. Tests never connect to it.
+        env: { DATABASE_URL: "postgresql://test:test@localhost:5432/test" },
+    },
+});
