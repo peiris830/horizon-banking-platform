@@ -81,7 +81,9 @@ export const createTransfer = async (input: unknown): Promise<TransferResult> =>
         };
     }
 
-    const destination = (await getAccounts(recipient.id)).accounts.find(isCashAccount);
+    // Money arrives in the recipient's first checking account, or else any cash account.
+    const recipientAccounts = (await getAccounts(recipient.id)).accounts.filter(isCashAccount);
+    const destination = recipientAccounts.find((account) => account.subtype === "checking") ?? recipientAccounts[0];
     if (!destination) {
         return { ok: false, error: "That person has no account that can receive money yet.", field: "recipientEmail" };
     }
