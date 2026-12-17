@@ -31,6 +31,7 @@ Ideas for later: real money movement (for example Dwolla's sandbox), email verif
 - [Better Auth](https://www.better-auth.com/) for authentication
 - [Neon](https://neon.com/) Postgres with [Drizzle ORM](https://orm.drizzle.team/) and Drizzle Kit for migrations
 - `react-hook-form` and `zod` for forms and validation
+- [Vitest](https://vitest.dev/) for unit tests, run in CI with lint, type-check and build
 - [Plaid](https://plaid.com/docs/) (sandbox) with `react-plaid-link` for bank connections
 
 ## Getting started
@@ -81,6 +82,7 @@ To link a test bank, open My Banks, choose **Connect a bank**, pick any bank (fo
 | `npm run build` | Builds the app for production         |
 | `npm start`     | Serves the production build           |
 | `npm run lint`  | Runs ESLint (Next.js Core Web Vitals) |
+| `npm test`      | Runs the unit tests (Vitest)          |
 | `npm run db:generate` | Generates a SQL migration after changing `lib/db/schema.ts` |
 | `npm run db:migrate`  | Applies pending migrations to the database in `DATABASE_URL` |
 
