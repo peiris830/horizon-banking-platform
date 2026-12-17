@@ -103,11 +103,4 @@ export const getAccounts = cache(async (userId: string): Promise<AccountsResult>
     };
 });
 
-// Checking and savings ("depository") accounts hold your money. For credit and loan
-// accounts, the current balance is what you owe, so it must not be added to the total.
-export const isCashAccount = (account: Account) => account.type === "depository";
-
-export const getTotalBalance = (accounts: Account[]) =>
-    accounts
-        .filter(isCashAccount)
-        .reduce((total, account) => total + account.currentBalance, 0);
+export { getTotalBalance, isCashAccount } from "@/lib/utils";
