@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormInput from "@/components/FormInput";
 import { authClient } from "@/lib/auth-client";
+import { startDemo } from "@/lib/actions/demo";
 import {
     signInSchema,
     signUpSchema,
@@ -149,6 +150,48 @@ const SignUpForm = ({ onError }: { onError: (message: string | null) => void }) 
     );
 };
 
+const DemoButton = ({ onError }: { onError: (message: string | null) => void }) => {
+    const router = useRouter();
+    const [isStarting, setIsStarting] = useState(false);
+
+    const onClick = async () => {
+        onError(null);
+        setIsStarting(true);
+        const result = await startDemo();
+        if (!result.ok) {
+            setIsStarting(false);
+            onError(result.error);
+            return;
+        }
+        router.push("/");
+        router.refresh();
+    };
+
+    return (
+        <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3 text-12 text-gray-500" aria-hidden="true">
+                <span className="h-px flex-1 bg-gray-200" />
+                or
+                <span className="h-px flex-1 bg-gray-200" />
+            </div>
+            <button
+                type="button"
+                onClick={onClick}
+                disabled={isStarting}
+                className="flex-center w-full gap-2 rounded-lg border border-gray-300 bg-white py-2.5 text-16 font-semibold text-gray-700 shadow-form hover:bg-gray-25 disabled:opacity-70"
+            >
+                {isStarting && (
+                    <Image src="/icons/loader.svg" alt="" width={20} height={20} className="animate-spin" />
+                )}
+                {isStarting ? "Starting demo..." : "Try the demo"}
+            </button>
+            <p className="text-center text-12 text-gray-500">
+                No sign-up needed. Uses example data and is deleted after 24 hours.
+            </p>
+        </div>
+    );
+};
+
 const AuthForm = ({ type }: AuthFormProps) => {
     const [formError, setFormError] = useState<string | null>(null);
     const isSignIn = type === "sign-in";
@@ -170,6 +213,8 @@ const AuthForm = ({ type }: AuthFormProps) => {
             </header>
 
             {isSignIn ? <SignInForm onError={setFormError} /> : <SignUpForm onError={setFormError} />}
+
+            <DemoButton onError={setFormError} />
 
             {formError && (
                 <p role="alert" className="text-14 rounded-lg bg-pink-25 px-4 py-3 text-pink-700">

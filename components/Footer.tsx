@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { isDemoEmail } from "@/lib/demo";
 import type { CurrentUser } from "@/lib/session";
 
 const Footer = ({ user, type = "desktop" }: { user: CurrentUser; type?: "desktop" | "mobile" }) => {
@@ -26,7 +27,7 @@ const Footer = ({ user, type = "desktop" }: { user: CurrentUser; type?: "desktop
 
             <div className={isDesktop ? "flex flex-1 flex-col justify-center max-xl:hidden" : "flex flex-1 flex-col justify-center"}>
                 <p className="text-14 truncate font-semibold text-gray-700">{user.name}</p>
-                <p className="text-14 truncate font-normal text-gray-600">{user.email}</p>
+                <p className="text-14 truncate font-normal text-gray-600">{isDemoEmail(user.email) ? "Demo account" : user.email}</p>
             </div>
 
             <button
