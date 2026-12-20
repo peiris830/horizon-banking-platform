@@ -7,9 +7,10 @@ Horizon is a personal banking dashboard built with Next.js and the App Router. T
 This is a work in progress. Today the app has:
 
 - **Accounts**: sign up, sign in and sign out with email and password (`/sign-up`, `/sign-in`), using Better Auth with sessions stored in Postgres. Forms are validated in the browser and again on the server, and sign-in and sign-up attempts are rate-limited.
-- **App shell**: a desktop sidebar with the active page highlighted, a slide-out menu on mobile, and the signed-in user with a sign-out button.
+- **Try the demo**: a button on the sign-in page creates a throwaway account and signs the visitor straight in. Demo accounts are limited to 60 an hour and are deleted, with their data, after 24 hours.
+- **App shell**: a desktop sidebar with the active page highlighted, a slide-out menu on mobile, and the signed-in user with a sign-out button. Pages show a loading skeleton while data loads, a friendly error screen with **Try again** if something fails, and a branded page-not-found screen.
 - **Bank connections** (Plaid sandbox): **Connect a bank** on My Banks opens Plaid Link. Plaid's access tokens are encrypted (AES-256-GCM) before they are stored and never reach the browser. Banks can be disconnected again.
-- **Home dashboard** (`/`): a greeting and a total-balance card with an animated counter and a doughnut chart. Only cash (depository) accounts count towards the total.
+- **Home dashboard** (`/`): a greeting, a total-balance card with an animated counter and a doughnut chart, the five most recent transactions and transfers, and a spending summary for the last 30 days (money in, money out and the top categories). Only cash (depository) accounts count towards the total, and transfers and card or loan payments don't count as spending.
 - **My Banks** (`/my-banks`): each account as a card with its balances, plus the list of connected banks.
 - **Transaction History** (`/transaction-history`): the last 90 days of transactions per account, with category and status badges and pagination.
 - **Transfer Funds** (`/payment-transfer`): send a simulated transfer to another Horizon user by email, with a review step before sending. The server checks account ownership, the amount (up to $10,000 and no more than what's left to send), the recipient and a rate limit, and a repeated submit can't send twice. Sent and received transfers appear on this page and in Transaction History. No real money moves and bank balances don't change.
@@ -23,10 +24,9 @@ Ideas for later: real money movement (for example Dwolla's sandbox), email verif
 ## Tech stack
 
 - [Next.js 16](https://nextjs.org/) (App Router) with React 19 and TypeScript
-- Tailwind CSS 3 with `tailwindcss-animate`, plus `clsx`, `tailwind-merge` and `class-variance-authority` for styling helpers
+- Tailwind CSS 3 with `tailwindcss-animate`, plus `clsx` and `tailwind-merge` for styling helpers
 - Chart.js with `react-chartjs-2` for charts
 - `react-countup` for the animated balance
-- `query-string` for URL query handling
 - `next/font` for the Inter and IBM Plex Serif fonts
 - [Better Auth](https://www.better-auth.com/) for authentication
 - [Neon](https://neon.com/) Postgres with [Drizzle ORM](https://orm.drizzle.team/) and Drizzle Kit for migrations
