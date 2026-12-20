@@ -1,7 +1,8 @@
 import "server-only";
+import { cache } from "react";
 import type { Plaid } from "plaid";
 import { mockTransactions } from "@/constants/mockData";
-import { getBankConnections } from "@/lib/data/accounts";
+import { getBankConnections, type BankConnection } from "@/lib/data/accounts";
 import { getPlaidClient, getPlaidErrorCode } from "@/lib/plaid";
 
 export type BankTransaction = {
@@ -57,27 +58,23 @@ const toBankTransaction = (transaction: Plaid.Transaction): BankTransaction => (
 
 const toIsoDate = (date: Date) => date.toISOString().slice(0, 10);
 
-/** Transactions for one account, newest first: from Plaid for linked banks, examples otherwise. */
-export const getTransactions = async (userId: string, account: Account): Promise<TransactionsResult> => {
-    if (account.bankItemId === "demo") {
-        const transactions = mockTransactions
-            .filter((transaction) => transaction.accountId === account.id)
-            .sort((a, b) => b.date.localeCompare(a.date));
-        return { transactions, status: "ready" };
-    }
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-    const connection = (await getBankConnections(userId)).find((item) => item.id === account.bankItemId);
-    if (!connection) return { transactions: [], status: "unavailable" };
-
+/** Up to MAX_TRANSACTIONS from one linked bank, optionally for some of its accounts only. */
+const fetchPlaidTransactions = async (
+    connection: BankConnection,
+    days: number,
+    accountIds?: string[]
+): Promise<TransactionsResult> => {
     const end = new Date();
-    const start = new Date(end.getTime() - HISTORY_DAYS * 24 * 60 * 60 * 1000);
+    const start = new Date(end.getTime() - days * DAY_MS);
 
     try {
         const pages = await getPlaidClient().transactions.get({
             access_token: connection.accessToken,
             start_date: toIsoDate(start),
             end_date: toIsoDate(end),
-            options: { account_ids: [account.id], count: 100 },
+            options: { ...(accountIds && { account_ids: accountIds }), count: 100 },
         });
 
         const transactions: BankTransaction[] = [];
@@ -85,7 +82,6 @@ export const getTransactions = async (userId: string, account: Account): Promise
             transactions.push(toBankTransaction(transaction));
             if (transactions.length >= MAX_TRANSACTIONS) break;
         }
-        transactions.sort((a, b) => b.date.localeCompare(a.date));
         return { transactions, status: "ready" };
     } catch (error) {
         const code = getPlaidErrorCode(error);
@@ -94,3 +90,37 @@ export const getTransactions = async (userId: string, account: Account): Promise
         return { transactions: [], status: "unavailable" };
     }
 };
+
+const newestFirst = (a: BankTransaction, b: BankTransaction) => b.date.localeCompare(a.date);
+
+/** Transactions for one account, newest first: from Plaid for linked banks, examples otherwise. */
+export const getTransactions = async (userId: string, account: Account): Promise<TransactionsResult> => {
+    if (account.bankItemId === "demo") {
+        const transactions = mockTransactions.filter((transaction) => transaction.accountId === account.id).sort(newestFirst);
+        return { transactions, status: "ready" };
+    }
+
+    const connection = (await getBankConnections(userId)).find((item) => item.id === account.bankItemId);
+    if (!connection) return { transactions: [], status: "unavailable" };
+
+    const result = await fetchPlaidTransactions(connection, HISTORY_DAYS, [account.id]);
+    return { ...result, transactions: result.transactions.sort(newestFirst) };
+};
+
+/**
+ * The last `days` of transactions across all of the user's accounts, newest first.
+ * One Plaid call per linked bank. "ready" only if every bank answered.
+ */
+export const getRecentTransactions = cache(async (userId: string, isDemo: boolean, days = 30): Promise<TransactionsResult> => {
+    if (isDemo) {
+        // Demo data is fixed in time, so take its most recent stretch rather than the calendar's.
+        const sorted = [...mockTransactions].sort(newestFirst);
+        const newest = sorted[0] ? Date.parse(sorted[0].date) : 0;
+        return { transactions: sorted.filter((t) => Date.parse(t.date) > newest - days * DAY_MS), status: "ready" };
+    }
+
+    const connections = await getBankConnections(userId);
+    const results = await Promise.all(connections.map((connection) => fetchPlaidTransactions(connection, days)));
+    const status = results.find((r) => r.status === "unavailable")?.status ?? results.find((r) => r.status === "preparing")?.status ?? "ready";
+    return { transactions: results.flatMap((r) => r.transactions).sort(newestFirst), status };
+});
